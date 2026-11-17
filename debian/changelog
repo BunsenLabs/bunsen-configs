@@ -1,3 +1,10 @@
+bunsen-configs (13.8.1-1) carbon; urgency=medium
+
+  * labwc: style yad popups correctly.
+  * Add some tweaks and bugfixes.
+
+ -- John Crawley <john@bunsenlabs.org>  Tue, 17 Nov 2026 16:20:40 +0900
+
 bunsen-configs (13.8-1) carbon; urgency=medium
 
   * Fix initial wallpaper setting on Wayland.
