@@ -36,11 +36,11 @@ fi
 # Export keyboard layout from /etc/default/keyboard
 if [ "$BUNSEN_SESSION_TYPE" = 'wayland' ]; then
     . /etc/default/keyboard
-    [ -n "$XKBMODEL" ] && export XKB_DEFAULT_MODEL=$XKBMODEL
-    [ -n "$XKBLAYOUT" ] && export XKB_DEFAULT_LAYOUT=$XKBLAYOUT
-    [ -n "$XKBVARIANT" ] && export XKB_DEFAULT_VARIANT=$XKBVARIANT
-    [ -n "$XKBOPTIONS" ] && export XKB_DEFAULT_OPTIONS=$XKBOPTIONS
-    [ -n "$XKBRULES" ] && export XKB_DEFAULT_RULES=$XKBRULES
+    [ -n "$XKBMODEL" ] && export XKB_DEFAULT_MODEL="$XKBMODEL"
+    [ -n "$XKBLAYOUT" ] && export XKB_DEFAULT_LAYOUT="$XKBLAYOUT"
+    [ -n "$XKBVARIANT" ] && export XKB_DEFAULT_VARIANT="$XKBVARIANT"
+    [ -n "$XKBOPTIONS" ] && export XKB_DEFAULT_OPTIONS="$XKBOPTIONS"
+    [ -n "$XKBRULES" ] && export XKB_DEFAULT_RULES="$XKBRULES"
 fi
 
 # Clean up after GDM (GDM sets the number of desktops to one).
@@ -99,9 +99,10 @@ else
 fi
 
 # Check if user has set an alternative window manager.
+# This is only implemented for X11 sessions.
 # This would be the first setting in $usr_autostart
 # just use first uncommented line of file, then break.
-[ -r "$usr_autostart" ] && {
+[ "$BUNSEN_SESSION_TYPE" = 'x11' ] && [ -r "$usr_autostart" ] && {
     while read -r first rest
     do
         case "$first" in
@@ -140,4 +141,3 @@ labwc)
     exec "$win_man"
     ;;
 esac
-

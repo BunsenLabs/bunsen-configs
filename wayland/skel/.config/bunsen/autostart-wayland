@@ -29,28 +29,11 @@
 ## NOTE: if you are using X11 you should not be running this file,
 ## so edit 'autostart' instead.
 
-## WINDOW MANAGER / COMPOSITOR
-## Do not edit the following line unless you have also installed any
-## necessary other programs for the different window manager / compositor,
-## and edited the window-manager-dependent section later in this file.
-## Use the window manager's or compositor's actual command, not name.
-## It can be changed to some other Wayland compositor like sway, hyprland, river etc.
-
-## This must be the FIRST uncommented line in this file:
-window_manager=labwc
-
-## (The variable "window_manager" here refers to a Wayland compositor.)
-
-# test if chosen window manager is actually running (you should probably not edit this line)
-pgrep -x -u "$USER" "$window_manager" >/dev/null || { echo "$0: Window manager $window_manager is not running." >&2 ; exit 1;}
-
 ### SETTINGS START
-
 
 ### TOUCHPAD: comment out the next two entries if you don't have one
 
 ### TO DO - labwc has settings in ~/.config/labwc/rc.xml for touchpad
-### other compositors have their own settings
 
 ### TOUCHPAD END
 
@@ -63,73 +46,42 @@ pgrep -x -u "$USER" "$window_manager" >/dev/null || { echo "$0: Window manager $
 # xss-lock is now launched by bl-xss-lock (if xfce4-screensaver is not running)
 # installed and started by bunsen-exit
 
-#######################################################
-######## compositor (called "window_manager" here) dependent applications ########
-# these could be be things like panels, conky, wallpaper etc
+# set background wallpaper
+xwwall --restore
 
-case "$window_manager" in
-labwc)
-    ## The following applications will only be started in a labwc session.
-    ## Add a new clause for your window manager, if different.
+## Start the Conky session (the default conkyrc will run if no sessions have been set)
+#bl-conky-session & # the default session brings up the X11 conky
+if command -v bl-conky-session >/dev/null
+then
+## Add Wayland conkys to ~/.config/conky/conky-wayland-sessionfile
+    bl-conky-session conky-wayland-sessionfile &
+else
+## The "base" install has no bl-conky-session script, so start conky directly:
+    conky -c ~/.config/conky/BL-Carbon-conky.conf &
+fi
+# BL-Carbon-conky.conf will run OK on Wayland
 
-    # set background wallpaper
-    xwwall --restore
+## start clipboard if installed
+#type cliphist >/dev/null 2>&1 && wl-paste --watch cliphist store &
+## now using xfce4-clipman-plugin in xfce4-panel which works on both X11 and Wayland
 
-    ## Start the Conky session (the default conkyrc will run if no sessions have been set)
-    #bl-conky-session & # the default session brings up the X11 conky
-    if command -v bl-conky-session >/dev/null
-    then
-    ## Add Wayland conkys to ~/.config/conky/conky-wayland-sessionfile
-        bl-conky-session conky-wayland-sessionfile &
-    else
-    ## The "base" install has no bl-conky-session script, so start conky directly:
-        conky -c ~/.config/conky/BL-Carbon-conky.conf &
-    fi
-    # BL-Carbon-conky.conf will run OK on Wayland
+## Start Panel
+xfce4-panel &
 
-    ## start clipboard if installed
-    #type cliphist >/dev/null 2>&1 && wl-paste --watch cliphist store &
-    ## now using xfce4-clipman-plugin in xfce4-panel which works on both X11 and Wayland
+## start screen lock daemon
+## xfce4-screensaver is not yet wayland-ready, so using xss-lock
+## started by /etc/xdg/autostart/bl-xss-lock.desktop and bl-xss-lock
+## provided that xfce4-screensaver is not running
 
-    ## Start Panel
-    xfce4-panel &
-
-    ## start screen lock daemon
-    ## xfce4-screensaver is not yet wayland-ready, so using xss-lock
-    ## started by /etc/xdg/autostart/bl-xss-lock.desktop and bl-xss-lock
-    ## provided that xfce4-screensaver is not running
-
+## alternative:
 #    swayidle -w \
 #       timeout 360 'gtklock -d &' \
 #       timeout 720 'wlopm --off \*' \
 #       resume 'wlopm --on \*' \
 #           before-sleep 'gtklock -d &' >/dev/null 2>&1 &
 
-    ;;
-    # End of labwc application group.
-
-## clause for sway
-#sway)
-#    launch something &
-#   ;;
-
-## clause for river
-#river)
-#    launch something different &
-#    ;;
-
-esac
-
-####### end of compositor dependent section #######
-#######################################################
-
-### Following entries apply to all compositors: ###
-
 ## xfce4-power-manager now needs to be explicitly started
 xfce4-power-manager &
-
-## Start Clipboard manager
-# now using xfce4-clipman-plugin in xfce4-panel
 
 ## Start Thunar Daemon, if set as bl-file-manager
 (
@@ -140,6 +92,7 @@ then
 fi
 ) &
 
+# TODO: check if bl-welcome has issues on Wayland
 ## bl-welcome - post-installation script, will not run in a live session
 ## and only runs once. Safe to remove.
 ## Not provided in base install.

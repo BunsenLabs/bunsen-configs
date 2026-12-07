@@ -21,11 +21,12 @@
 #LANG=en_CA.UTF8
 # This is unnecessary if you are using the LightDM GTK greeter which has a locale chooser widget.
 
+# DO NOT USE THIS ENTRY: LABWC WANTS ONLY KEY=VALUE LINES IN THIS FILE
 # gnome-keyring-daemon is now started by /usr/lib/systemd/user/gnome-keyring-daemon.service
 # installed by gnome-keyring, so the entry here is unnecessary.
 # see: https://wiki.archlinux.org/title/GNOME/Keyring
 ## GNOME Keyring
-#command -v gnome-keyring-daemon >/dev/null && export $(gnome-keyring-daemon --start --components=pkcs11,secrets)
+##command -v gnome-keyring-daemon >/dev/null && export $(gnome-keyring-daemon --start --components=pkcs11,secrets)
 
 ## Modify xdg-open behaviour, and others.
 # "BunsenLabs" will be interpreted as X-generic
