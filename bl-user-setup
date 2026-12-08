@@ -2,7 +2,7 @@
 #
 #    bl-user-setup: a script to populate a new user's HOME directory
 #    using template files from /usr/share/bunsen/skel/
-#    Copyright: 2015-2021 John Crawley <john@bunsenlabs.org>
+#    Copyright: 2015-2026 John Crawley <john@bunsenlabs.org>
 #               2019      Johan Malm <jgm323@gmail.com>
 #
 #    This program is free software: you can redistribute it and/or modify
@@ -595,6 +595,20 @@ need_backup(){
     return 0
 }
 
+# if file being updated is an xfconf file, update the xfconf database for instant effect
+update_xfconf() {
+    hash xml2xfconf || return 0
+    local file restore
+    file=$1
+    xfpath="$HOME/.config/xfce4/xfconf/xfce-perchannel-xml"
+    [[ "$file" = "$xfpath"*.xml ]] || return 0
+    log "Updating xfconf database for $file"
+    restore=$(mktemp)
+    xml2xfconf -x "$file" > "$restore"
+    bash "$restore"
+    rm "$restore"
+}
+
 copy_file() {
     local src dest
     src=$1
@@ -618,6 +632,7 @@ copy_file() {
     else
         cp "$src" "$dest" || die "Unable to import $dest"
     fi
+    [[ $g_install = f ]] && update_xfconf "$dest"
 }
 
 copy_files() {
